@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversation History - TradeWorks AI</title>
+    <style>
+        /* --- Main Layout & Dark Theme --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0F0F0F; /* Slightly off-black like screenshots */
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            color: #EFEFEF;
+        }
+
+        /* This is the main container, now a flex column */
+        #main-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* --- Div 1: Top Header Section (Static) --- */
+        #header-section {
+            padding: 20px 25px;
+            border-bottom: 1px solid #282828;
+            flex-shrink: 0; /* Prevents this section from shrinking */
+            background-color: #0F0F0F;
+        }
+
+        #header-section h1 {
+            margin: 0 0 15px 0;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+        
+        .filters-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filter-btn {
+            background-color: transparent;
+            border: 1px solid #333;
+            color: #EFEFEF;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        
+        .filter-btn:hover {
+            background-color: #282828;
+        }
+
+        /* --- Div 2: Main Content Area (List + Details Panel) --- */
+        #content-area {
+            display: flex;
+            flex-direction: row;
+            flex: 1; /* Allows this section to grow and fill remaining vertical space */
+            overflow: hidden;
+        }
+
+        /* --- Left Panel: Conversation List --- */
+        #left-panel {
+            width: 100%;
+            background: #0F0F0F;
+            color: #fff;
+            overflow-y: auto;
+        }
+
+        /* --- Conversation History Table Styles --- */
+        #history-table {
+            padding: 0 25px;
+        }
+
+        #history-header, .table-row {
+            display: grid;
+            /* Adjusted columns to match screenshot */
+            grid-template-columns: 2.5fr 1.5fr 1fr 1fr 1.5fr; 
+            gap: 15px;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #282828;
+        }
+
+        #history-header {
+            color: #888;
+            font-size: 13px;
+            font-weight: 500;
+            position: sticky;
+            top: 0;
+            background: #0F0F0F;
+            z-index: 10;
+            padding-top: 20px;
+        }
+
+        .table-row {
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-size: 14px;
+        }
+        .table-row:hover, .table-row.active { 
+            background-color: #1A1A1A; 
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 13px;
+            text-align: center;
+            display: inline-block;
+        }
+        .status-successful { background-color: #193524; color: #69E292; }
+        .status-unknown { background-color: #2F2F2F; color: #AAA; }
+
+        /* --- Overpanel Modal Overlay --- */
+        #overpanel-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+        }
+        
+        #overpanel-backdrop.active {
+            display: flex;
+            justify-content: flex-end;
+        }
+        
+        /* --- Overpanel Content --- */
+        #right-panel {
+            width: 0;
+            max-width: 90vw;
+            background-color: #0F0F0F;
+            color: #fff;
+            overflow-y: auto;
+            transition: width 0.3s ease-in-out;
+            display: flex;
+            padding: 0;
+            box-shadow: -4px 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        #conversation-main {
+            flex: 3;
+            padding: 25px;
+            background-color: #0F0F0F;
+        }
+        
+        #metadata-panel {
+            flex: 1;
+            background-color: #191919;
+            padding: 25px;
+            border-left: 1px solid #282828;
+            position: relative;
+            min-width: 250px;
+        }
+        
+        #closePanelBtn { 
+            position: absolute; top: 15px; right: 15px; background: none; color: #999; border: none;
+            font-size: 20px; cursor: pointer; transition: color 0.2s ease;
+        }
+        #closePanelBtn:hover { color: #fff; }
+
+        .metadata-item { margin-bottom: 20px; }
+        .metadata-label { color: #888; font-size: 13px; margin-bottom: 5px; }
+        .metadata-value { font-size: 14px; }
+        
+        /* Tabs Styling */
+        .tabs { border-bottom: 1px solid #282828; margin-bottom: 20px; display:flex;}
+        .tab { padding: 10px 15px; cursor: pointer; color: #888; position: relative; }
+        .tab.active { color: #fff; }
+        .tab.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background-color: #fff;}
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        #overview-summary { background-color: #1A1A1A; padding: 15px; border-radius: 8px; line-height: 1.5;}
+        
+        /* Other existing styles */
+        #status-message { text-align: center; padding: 40px; color: #888; font-size: 1.2em; }
+        #left-panel::-webkit-scrollbar, #right-panel::-webkit-scrollbar { width: 6px; }
+        #left-panel::-webkit-scrollbar-track, #right-panel::-webkit-scrollbar-track { background: #000; }
+        #left-panel::-webkit-scrollbar-thumb, #right-panel::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        .chat-message { padding: 10px 15px; border-radius: 18px; margin-bottom: 10px; max-width: 85%; line-height: 1.4; }
+        .user { background-color: #007bff; color: white; margin-left: auto; border-bottom-right-radius: 5px; }
+        .agent { background-color: #37373A; color: #EFEFEF; margin-right: auto; border-bottom-left-radius: 5px; }
+        #loadMoreBtn { display: none; width: auto; padding: 10px 20px; font-size: 14px; font-weight: 600; color: #EFEFEF;
+            background-color: #1A1A1A; border: 1px solid #2F2F2F; border-radius: 6px; cursor: pointer; margin: 20px auto 10px;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Include Shared Header -->
+    <div id="shared-header-container"></div>
+    
+    <div id="main-container">
+        
+        <div id="header-section">
+            <h1>Call history</h1>
+        </div>
+
+        <div id="content-area">
+            <div id="left-panel">
+                <div id="status-message">Waiting for Agent ID from Wix...</div>
+                <div id="history-table">
+                    <div id="history-header" style="display: none;">
+                        <div>Date</div>
+                        <div>Agent</div>
+                        <div>Duration</div>
+                        <div>Messages</div>
+                        <div>Evaluation result</div>
+                    </div>
+                    <div id="conversations-container"></div>
+                </div>
+                <button id="loadMoreBtn">Load More</button>
+            </div>
+        </div>
+        
+        <!-- Overpanel Modal -->
+        <div id="overpanel-backdrop">
+            <div id="right-panel">
+                 <div id="conversation-main">
+                    <div style="height: 60px; background: #222; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; color: #666;">Audio Player Placeholder</div>
+                    
+                    <div class="tabs">
+                        <div class="tab active" data-tab="overview">Overview</div>
+                        <div class="tab" data-tab="transcription">Transcription</div>
+                    </div>
+                    
+                    <div id="overview-content" class="tab-content active">
+                         <h3>Summary</h3>
+                         <p id="overview-summary">Loading summary...</p>
+                    </div>
+                     <div id="transcription-content" class="tab-content">
+                        </div>
+                </div>
+                <div id="metadata-panel">
+                    <button id="closePanelBtn">✕</button>
+                    <h3>Metadata</h3>
+                    <div class="metadata-item">
+                        <p class="metadata-label">Date</p>
+                        <p class="metadata-value" id="meta-date">-</p>
+                    </div>
+                     <div class="metadata-item">
+                        <p class="metadata-label">Connection duration</p>
+                        <p class="metadata-value" id="meta-duration">-</p>
+                    </div>
+                    <div class="metadata-item">
+                        <p class="metadata-label">Call status</p>
+                        <p class="metadata-value" id="meta-status">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Constants and DOM Elements ---
+        const API_KEY = "f67a7ae815448cba7a2b7274f77b84f5c57a84ab3b13f1d7e7a7600c2a2af78a";
+        const BASE_URL = "https://api.elevenlabs.io";
+        
+        const container = document.getElementById('conversations-container');
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
+        const rightPanel = document.getElementById('right-panel');
+        const overpanelBackdrop = document.getElementById('overpanel-backdrop');
+        const leftPanel = document.getElementById('left-panel');
+        const closePanelBtn = document.getElementById('closePanelBtn');
+        const statusMessageEl = document.getElementById('status-message');
+        const historyHeaderEl = document.getElementById('history-header');
+        
+        // Right Panel Elements
+        const metaDate = document.getElementById('meta-date');
+        const metaDuration = document.getElementById('meta-duration');
+        const metaStatus = document.getElementById('meta-status');
+        const overviewSummary = document.getElementById('overview-summary');
+        const transcriptionContent = document.getElementById('transcription-content');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+
+        // --- State Variables ---
+        let agentId = null; 
+        let nextCursor = null;
+        let isLoading = false;
+
+        // --- Functions ---
+        function formatDuration(seconds) {
+            if (seconds == null || isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60).toString();
+            const secs = Math.round(seconds % 60).toString().padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+        
+        function formatDisplayDate(timestamp) {
+             if (timestamp) {
+                const date = new Date(timestamp * 1000);
+                return date.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
+            }
+            return "Unknown Date";
+        }
+
+        async function fetchConversations(cursor) {
+            if (!agentId) throw new Error("Agent ID is not set.");
+            let url = `${BASE_URL}/v1/convai/conversations?page_size=10&agent_id=${agentId}`;
+            if (cursor) url += `&cursor=${cursor}`;
+            const response = await fetch(url, { headers: { 'xi-api-key': API_KEY } });
+            if (!response.ok) throw new Error(`API Error: ${response.status}`);
+            return response.json();
+        }
+
+        async function fetchConversationDetails(conversationId) {
+            const url = `${BASE_URL}/v1/convai/conversations/${conversationId}`;
+            const response = await fetch(url, { headers: { 'xi-api-key': API_KEY } });
+            if (!response.ok) return null;
+            return response.json();
+        }
+        
+        function openDetailsPanel() {
+            // Show the overpanel modal
+            overpanelBackdrop.classList.add('active');
+            rightPanel.style.width = "900px"; // Fixed width for the overpanel
+            document.body.style.overflow = 'hidden'; // Prevent body scrolling
+        }
+        
+        function closeDetailsPanel() {
+            // Hide the overpanel modal
+            rightPanel.style.width = "0";
+            overpanelBackdrop.classList.remove('active');
+            document.body.style.overflow = 'auto'; // Re-enable body scrolling
+            document.querySelectorAll('.table-row').forEach(r => r.classList.remove('active'));
+        }
+
+        async function loadAndDisplay() {
+            if (isLoading) return;
+            isLoading = true;
+            loadMoreBtn.innerText = "Loading...";
+            loadMoreBtn.disabled = true;
+
+            try {
+                const listData = await fetchConversations(nextCursor);
+                nextCursor = listData.next_cursor || null;
+                const newConversations = listData.conversations;
+
+                newConversations.forEach(conv => {
+                    if (!conv) return;
+                    
+                    const row = document.createElement('div');
+                    row.className = 'table-row';
+
+                    // Date
+                    const dateCell = document.createElement('div');
+                    const timestamp = conv.metadata?.start_time_unix_secs || null;
+                    dateCell.innerText = formatDisplayDate(timestamp);
+                    row.appendChild(dateCell);
+
+                    // Agent
+                    const agentCell = document.createElement('div');
+                    agentCell.innerText = "Support agent";
+                    row.appendChild(agentCell);
+
+                    // Duration
+                    const durationCell = document.createElement('div');
+                    durationCell.innerText = formatDuration(conv.summary?.duration_secs);
+                    row.appendChild(durationCell);
+
+                    // Messages
+                    const messagesCell = document.createElement('div');
+                    messagesCell.innerText = conv.summary?.message_count ?? '0';
+                    row.appendChild(messagesCell);
+                    
+                    // Evaluation Result (Mocked)
+                    const evalCell = document.createElement('div');
+                    const statusSpan = document.createElement('span');
+                    statusSpan.className = 'status-badge';
+                    
+                    // Mock logic for status
+                    if (conv.summary?.message_count > 0) {
+                        statusSpan.classList.add('status-successful');
+                        statusSpan.innerText = 'Successful';
+                    } else {
+                        statusSpan.classList.add('status-unknown');
+                        statusSpan.innerText = 'Unknown';
+                    }
+                    evalCell.appendChild(statusSpan);
+                    row.appendChild(evalCell);
+                    
+                    row.addEventListener('click', async () => { 
+                        document.querySelectorAll('.table-row').forEach(r => r.classList.remove('active'));
+                        row.classList.add('active');
+                        
+                        openDetailsPanel();
+
+                        // Reset panel content while loading
+                        metaDate.innerText = "Loading...";
+                        metaDuration.innerText = "Loading...";
+                        metaStatus.innerHTML = "";
+                        overviewSummary.innerText = "Loading summary...";
+                        transcriptionContent.innerHTML = "<p>Loading transcript...</p>";
+
+                        try {
+                            const convDetail = await fetchConversationDetails(conv.conversation_id);
+                            
+                            // Populate Metadata
+                            metaDate.innerText = formatDisplayDate(convDetail.metadata?.start_time_unix_secs);
+                            metaDuration.innerText = formatDuration(convDetail.summary?.duration_secs);
+                            metaStatus.innerHTML = statusSpan.outerHTML; // Reuse status from list
+                            
+                            // Populate Overview
+                            overviewSummary.innerText = convDetail.summary?.summary_text || "No summary available.";
+                            
+                            // Populate Transcript
+                            transcriptionContent.innerHTML = ""; 
+                            if (convDetail?.transcript?.length > 0) {
+                                convDetail.transcript.forEach(msg => {
+                                    const messageBubble = document.createElement('div');
+                                    messageBubble.className = 'chat-message ' + msg.role;
+                                    messageBubble.innerText = msg.message;
+                                    transcriptionContent.appendChild(messageBubble);
+                                });
+                            } else {
+                                transcriptionContent.innerHTML = "<p>No messages found in this conversation.</p>";
+                            }
+                        } catch (e) {
+                            transcriptionContent.innerHTML = "<p>Failed to load transcript.</p>";
+                            overviewSummary.innerText = "Failed to load summary."
+                        }
+                    });
+                    container.appendChild(row);
+                });
+
+            } catch (error) {
+                statusMessageEl.innerText = `Failed to load conversations. Error: ${error.message}`;
+                statusMessageEl.style.display = 'block';
+                console.error("Error:", error);
+            } finally {
+                isLoading = false;
+                loadMoreBtn.innerText = "Load More";
+                if (nextCursor) {
+                    loadMoreBtn.style.display = 'block';
+                    loadMoreBtn.disabled = false;
+                } else {
+                    loadMoreBtn.style.display = 'none';
+                }
+            }
+        }
+        
+        // --- Initialization ---
+        function initializeApp() {
+            statusMessageEl.style.display = 'none';
+            historyHeaderEl.style.display = 'grid';
+            loadAndDisplay();
+        }
+        
+        // Set agent ID manually for testing
+        agentId = 'agent_01k05h5kv3fg1v5r58z6jk2yme';
+        initializeApp();
+        
+        window.addEventListener('message', (event) => {
+            console.log('Message received from parent:', event.data);
+            if (event.data && typeof event.data === 'string' && event.data.startsWith('agent_')) {
+                agentId = event.data;
+                initializeApp();
+            }
+        });
+        
+        // --- Event Listeners ---
+        closePanelBtn.addEventListener('click', closeDetailsPanel);
+        loadMoreBtn.addEventListener('click', loadAndDisplay);
+        
+        // Close overpanel when clicking on backdrop
+        overpanelBackdrop.addEventListener('click', (e) => {
+            if (e.target === overpanelBackdrop) {
+                closeDetailsPanel();
+            }
+        });
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                tabContents.forEach(content => content.classList.remove('active'));
+                const activeTabContent = document.getElementById(tab.dataset.tab + '-content');
+                if (activeTabContent) {
+                    activeTabContent.classList.add('active');
+                }
+            });
+        });
+
+    </script>
+    
+    <!-- Load Shared Header -->
+    <script>
+        // Load shared header
+        fetch('shared-header.html')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('shared-header-container').innerHTML = html;
+            })
+            .catch(error => {
+                console.error('Error loading shared header:', error);
+            });
+    </script>
+</body>
+</html>

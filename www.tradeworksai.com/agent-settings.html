@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Settings - TradeWorks AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #0a0a0a;
+            color: #EFEFEF;
+            padding: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .settings-card {
+            background-color: #0F0F0F;
+            border: 1px solid #333;
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.02) inset, 0 10px 30px rgba(0,0,0,.35);
+        }
+
+        .agent-name-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #EFEFEF;
+            margin: 0 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        .save-btn {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: auto;
+            margin: 20px auto 0;
+            display: block;
+        }
+
+        .save-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .save-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Phone Number Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: #1A1A1A;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 16px;
+            width: 90%;
+            max-width: 420px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #EFEFEF;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .modal-close:hover {
+            background-color: #333;
+        }
+
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #EFEFEF;
+            margin-bottom: 6px;
+        }
+
+        .required {
+            color: #ff4444;
+        }
+
+        .form-input {
+            width: 100%;
+            background-color: #0F0F0F;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #EFEFEF;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #007BFF;
+        }
+
+        .form-input option {
+            background-color: #1A1A1A;
+            color: #EFEFEF;
+        }
+
+        .form-input#stateInput {
+            width: auto;
+            min-width: 180px;
+            padding-right: 30px;
+        }
+
+        .modal-button {
+            background-color: #4A4A4A;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 4px;
+            width: auto;
+            align-self: center;
+        }
+
+        .modal-button:disabled {
+            background-color: #2A2A2A;
+            color: #666;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .modal-button.enabled {
+            background-color: #007BFF;
+            cursor: pointer;
+        }
+
+        .modal-button.enabled:hover {
+            background-color: #0056b3;
+        }
+
+        .modal-button:hover {
+            background-color: #5A5A5A;
+        }
+
+        /* No Agent Found Banner */
+        .alert-banner {
+            background-color: #1A1A1A;
+            border: 1px solid #333;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #EFEFEF;
+        }
+
+        /* Section Styling */
+        .section {
+            background-color: #1A1A1A;
+            border: 1px solid #282828;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .section.compact {
+            padding: 15px 20px;
+        }
+
+        .section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #EFEFEF;
+        }
+
+        .section.compact h2 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .section p {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        .section.compact p {
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        /* Phone Number Section */
+        .phone-input-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .phone-input {
+            flex: 1;
+            background-color: #0F0F0F;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 10px 15px;
+            color: #EFEFEF;
+            font-size: 14px;
+        }
+
+        .phone-input::placeholder {
+            color: #666;
+        }
+
+        .assign-btn {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            align-self: center;
+        }
+
+        .assign-btn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Connect Channels */
+        .channel-options {
+            display: flex;
+            flex-direction: row;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+            margin-bottom: 0;
+        }
+
+        .channel-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .channel-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .channel-icon.whatsapp {
+            background-color: #25D366;
+            border-radius: 8px;
+        }
+
+        .channel-icon.facebook {
+            background-color: #1877F2;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+        }
+
+        .channel-icon.sms {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .radio-button {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #555;
+            border-radius: 50%;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .radio-button.selected {
+            border-color: #007BFF;
+        }
+
+        .radio-button.selected::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background-color: #007BFF;
+            border-radius: 50%;
+        }
+
+        /* First Message */
+        .first-message-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            background-color: #0F0F0F;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 12px 15px;
+            color: #EFEFEF;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        /* Voice Dropdown */
+        .voice-wrap {
+            position: relative;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-start;
+        }
+
+        .voice-trigger {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #0F0F0F;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 8px 12px;
+            min-width: 160px;
+            cursor: pointer;
+            color: #EFEFEF;
+            font-size: 14px;
+            font-weight: 700;
+            transition: border-color 0.2s;
+        }
+
+        .voice-trigger:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px #007BFF inset;
+        }
+
+        .voice-trigger:hover {
+            border-color: #007BFF;
+        }
+
+        .voice-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            display: inline-grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 12px;
+            color: #fff;
+            background: linear-gradient(135deg, #60a5fa, #8b5cf6);
+            flex-shrink: 0;
+        }
+
+        .voice-chevron {
+            margin-left: auto;
+            opacity: 0.75;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .voice-pop {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 8px;
+            width: min(560px, 92vw);
+            background: #1A1A1A;
+            border: 1px solid #282828;
+            border-radius: 14px;
+            box-shadow: 0 12px 40px rgba(0,0,0,.5);
+            padding: 10px;
+            z-index: 30;
+            display: none;
+        }
+
+        .voice-pop.show {
+            display: block;
+        }
+
+        .voice-search {
+            width: 100%;
+            background: #0F0F0F;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #EFEFEF;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .voice-list {
+            max-height: 300px;
+            overflow: auto;
+            padding-right: 6px;
+        }
+
+        .voice-group {
+            margin-top: 12px;
+        }
+
+        .voice-group h4 {
+            margin: 8px 6px;
+            font-size: 12px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #888;
+        }
+
+        .voice-item {
+            display: grid;
+            grid-template-columns: 28px 1fr auto auto;
+            gap: 10px;
+            align-items: center;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .voice-item:hover {
+            background: #11151c;
+        }
+
+        .lang-badge, .more-badge {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #2b323f;
+            color: #cbd5e1;
+        }
+
+        .voice-footer {
+            padding: 8px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .footer-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid #333;
+            color: #cbd5e1;
+            border-radius: 10px;
+            padding: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .footer-btn:hover {
+            background: #11151c;
+        }
+
+        /* Knowledge Base */
+        .knowledge-base-input {
+            width: 100%;
+            background-color: #0F0F0F;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 10px 15px;
+            color: #EFEFEF;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .knowledge-base-input::placeholder {
+            color: #666;
+        }
+
+        /* Integration Section */
+        .integration-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .integration-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #1877F2;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .connect-btn {
+            background-color: #4A4A4A;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        .connect-btn:hover {
+            background-color: #5A5A5A;
+        }
+
+        /* Call Forwarding */
+        .call-forwarding-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .forwarding-input {
+            flex: 1;
+            background-color: #0F0F0F;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 10px 15px;
+            color: #EFEFEF;
+            font-size: 14px;
+        }
+
+        .forwarding-input::placeholder {
+            color: #666;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #007BFF;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .toggle-status {
+            font-size: 14px;
+            color: #888;
+            white-space: nowrap;
+            min-width: 85px;
+        }
+
+        .toggle-status.enabled {
+            color: #69E292;
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Shared Header -->
+    <div id="shared-header-container"></div>
+    
+    <div class="container">
+        <div class="settings-card">
+            <!-- Agent Name Title -->
+            <h1 class="agent-name-title">Agent Name</h1>
+
+            <!-- Phone Number Section -->
+            <div class="section compact">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h2>Phone Number</h2>
+                    <p>Assign a Phone Number to the Agent</p>
+                </div>
+                <button class="assign-btn" onclick="openPhoneModal()">Assign</button>
+            </div>
+            </div>
+
+            <!-- Connect Section -->
+            <div class="section" style="padding: 15px 20px;">
+                <h2 style="margin-bottom: 5px;">Connect</h2>
+                <div class="channel-options" style="margin-left: 60px; margin-top: 5px;">
+                    <div class="channel-option" onclick="toggleChannel('whatsapp')">
+                        <div class="channel-icon whatsapp">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                            </svg>
+                        </div>
+                        <span>WhatsApp</span>
+                        <div class="radio-button" id="whatsapp-radio"></div>
+                    </div>
+                    <div class="channel-option" onclick="toggleChannel('facebook')">
+                        <div class="channel-icon facebook">f</div>
+                        <span>Facebook / Messenger</span>
+                        <div class="radio-button" id="facebook-radio"></div>
+                    </div>
+                    <div class="channel-option" onclick="toggleChannel('sms')">
+                        <div class="channel-icon sms">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+                            </svg>
+                        </div>
+                        <span>SMS / Text Message</span>
+                        <div class="radio-button" id="sms-radio"></div>
+                    </div>
+                </div>
+                <p style="margin-top: 10px; margin-bottom: 0; font-size: 12px; color: #888; margin-left: 60px;"><strong>Note:</strong> A2P 10DLC registration is required for messaging within the U.S. Our team will handle the registration process on your behalf and enable messaging for your agent.</p>
+            </div>
+
+            <!-- First Message Section -->
+            <div class="section" style="padding: 15px 20px;">
+            <h2 style="margin-bottom: 5px;">First Message</h2>
+            <p style="margin-bottom: 10px; font-size: 13px;">The first message the agent will say. If empty, the agent will wait for the user to start the conversation.</p>
+            <input type="text" class="message-input" placeholder="Add your agents first message" style="width: 100%; margin-top: 0; min-height: auto; height: 40px;"></input>
+            </div>
+
+            <!-- Voice Section -->
+            <div class="section" style="padding: 15px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div style="flex: 1;">
+                    <h2 style="margin-bottom: 5px;">Voice</h2>
+                    <p style="margin-bottom: 0; font-size: 13px;">Select the voice you want to use for the agent</p>
+                </div>
+                <div class="voice-wrap">
+                    <button class="voice-trigger" id="voiceTrigger" type="button" aria-haspopup="dialog" aria-expanded="false">
+                        <span class="voice-avatar" id="voiceAvatar">J</span>
+                        <span id="voiceName">Jessica</span>
+                        <svg class="voice-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+
+                    <div class="voice-pop" id="voiceMenu">
+                        <input id="voiceSearch" class="voice-search" type="text" placeholder="Search for a voice..." />
+                        <div class="voice-list" id="voiceList">
+                            <!-- Voices will be dynamically loaded from ElevenLabs API -->
+                            <div style="padding: 20px; text-align: center; color: #888;">Loading voices...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- Agent Knowledge Base Section -->
+            <div class="section" style="padding: 15px 20px;">
+            <h2 style="margin-bottom: 5px;">Agent knowledge base</h2>
+            <p style="margin-bottom: 10px; font-size: 13px;">Provide your Agent with your business-specific information to help it answer questions more accurately</p>
+            <div style="display: flex; align-items: center; gap: 10px; margin-top: 0;">
+                <h3 style="font-size: 14px; margin: 0;">Website:</h3>
+                <input type="url" class="knowledge-base-input" placeholder="e.g., https://example.com" style="margin-top: 0; flex: 1;">
+            </div>
+            </div>
+
+            <!-- Integration Section -->
+            <div class="section" style="padding: 15px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div style="flex: 1;">
+                    <h2 style="margin-bottom: 5px;">Integration</h2>
+                    <p style="margin-bottom: 0; font-size: 13px; display: flex; align-items: center; gap: 8px;">
+                        <span>📅</span>
+                        Connect your google calendar with the agent
+                    </p>
+                </div>
+                <button class="connect-btn" style="align-self: center; margin-top: 0;">Connect</button>
+            </div>
+            </div>
+
+            <!-- Call Forwarding Section -->
+            <div class="section" style="padding: 15px 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div style="flex: 1;">
+                        <h2 style="margin-bottom: 5px;">Call Forwarding</h2>
+                        <p style="margin-bottom: 0; font-size: 13px;">Gives agent the ability to transfer the call to human</p>
+                    </div>
+                    <div class="call-forwarding-container" style="margin-top: 0; flex-shrink: 0;">
+                        <input type="tel" class="forwarding-input" placeholder="555 555-5555" style="flex: 0 0 200px;">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="forwarding-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-status" id="toggle-status">Not Enabled</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Save Changes Button -->
+            <button class="save-btn" onclick="saveChanges()">Save Changes</button>
+        </div>
+
+        <!-- Phone Number Modal -->
+        <div class="modal-overlay" id="phoneModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">Generate a new Phone Number</h3>
+                    <button class="modal-close" onclick="closePhoneModal()">×</button>
+                </div>
+                <form class="modal-form" onsubmit="updatePhoneNumber(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">City <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="cityInput" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">State</label>
+                            <select class="form-input" id="stateInput">
+                                <option value="">Select a state</option>
+                                <option value="AL">Alabama</option>
+                                <option value="AK">Alaska</option>
+                                <option value="AZ">Arizona</option>
+                                <option value="AR">Arkansas</option>
+                                <option value="CA">California</option>
+                                <option value="CO">Colorado</option>
+                                <option value="CT">Connecticut</option>
+                                <option value="DE">Delaware</option>
+                                <option value="FL">Florida</option>
+                                <option value="GA">Georgia</option>
+                                <option value="HI">Hawaii</option>
+                                <option value="ID">Idaho</option>
+                                <option value="IL">Illinois</option>
+                                <option value="IN">Indiana</option>
+                                <option value="IA">Iowa</option>
+                                <option value="KS">Kansas</option>
+                                <option value="KY">Kentucky</option>
+                                <option value="LA">Louisiana</option>
+                                <option value="ME">Maine</option>
+                                <option value="MD">Maryland</option>
+                                <option value="MA">Massachusetts</option>
+                                <option value="MI">Michigan</option>
+                                <option value="MN">Minnesota</option>
+                                <option value="MS">Mississippi</option>
+                                <option value="MO">Missouri</option>
+                                <option value="MT">Montana</option>
+                                <option value="NE">Nebraska</option>
+                                <option value="NV">Nevada</option>
+                                <option value="NH">New Hampshire</option>
+                                <option value="NJ">New Jersey</option>
+                                <option value="NM">New Mexico</option>
+                                <option value="NY">New York</option>
+                                <option value="NC">North Carolina</option>
+                                <option value="ND">North Dakota</option>
+                                <option value="OH">Ohio</option>
+                                <option value="OK">Oklahoma</option>
+                                <option value="OR">Oregon</option>
+                                <option value="PA">Pennsylvania</option>
+                                <option value="RI">Rhode Island</option>
+                                <option value="SC">South Carolina</option>
+                                <option value="SD">South Dakota</option>
+                                <option value="TN">Tennessee</option>
+                                <option value="TX">Texas</option>
+                                <option value="UT">Utah</option>
+                                <option value="VT">Vermont</option>
+                                <option value="VA">Virginia</option>
+                                <option value="WA">Washington</option>
+                                <option value="WV">West Virginia</option>
+                                <option value="WI">Wisconsin</option>
+                                <option value="WY">Wyoming</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="modal-button" id="updateAgentBtn" disabled>Update Agent</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle channel selection
+        function toggleChannel(channel) {
+            const radio = document.getElementById(`${channel}-radio`);
+            radio.classList.toggle('selected');
+        }
+
+        // Call Forwarding Toggle
+        const forwardingToggle = document.getElementById('forwarding-toggle');
+        const toggleStatus = document.getElementById('toggle-status');
+
+        forwardingToggle.addEventListener('change', function() {
+            if (this.checked) {
+                toggleStatus.textContent = 'Enabled';
+                toggleStatus.classList.add('enabled');
+            } else {
+                toggleStatus.textContent = 'Not Enabled';
+                toggleStatus.classList.remove('enabled');
+            }
+        });
+
+        // Voice Dropdown
+        (function(){
+            const trigger = document.getElementById('voiceTrigger');
+            const menu = document.getElementById('voiceMenu');
+            const search = document.getElementById('voiceSearch');
+            const list = document.getElementById('voiceList');
+            const nameEl = document.getElementById('voiceName');
+            const avatarEl = document.getElementById('voiceAvatar');
+
+            let selectedVoice = null;
+            let selectedVoiceId = null;
+
+            function openMenu() { 
+                menu.classList.add('show');
+                trigger.setAttribute('aria-expanded', 'true');
+                if (search) search.focus();
+            }
+
+            function closeMenu() { 
+                menu.classList.remove('show');
+                trigger.setAttribute('aria-expanded', 'false');
+            }
+
+            trigger?.addEventListener('click', ()=> {
+                if (menu.classList.contains('show')) {
+                    closeMenu();
+                } else {
+                    openMenu();
+                }
+            });
+
+            // Choose a voice
+            list?.addEventListener('click', (e)=>{
+                const item = e.target.closest('.voice-item');
+                if(!item) return;
+                const voice = item.dataset.voice;
+                const voiceId = item.dataset.voiceId;
+                const initial = item.dataset.initial || voice[0];
+                
+                selectedVoice = voice;
+                selectedVoiceId = voiceId;
+                
+                nameEl.textContent = voice;
+                avatarEl.textContent = initial.toUpperCase();
+                closeMenu();
+            });
+
+            // Filter voices
+            search?.addEventListener('input', ()=>{
+                const q = search.value.toLowerCase();
+                list.querySelectorAll('.voice-item').forEach(el=>{
+                    const text = el.textContent.toLowerCase();
+                    el.style.display = text.includes(q) ? 'grid' : 'none';
+                });
+            });
+
+            // Close on outside click / escape
+            document.addEventListener('click', (e)=> {
+                if (menu.classList.contains('show') && 
+                    !menu.contains(e.target) && 
+                    !trigger.contains(e.target)) {
+                    closeMenu();
+                }
+            });
+
+            document.addEventListener('keydown', (e)=> {
+                if (e.key === 'Escape' && menu.classList.contains('show')) {
+                    closeMenu();
+                }
+            });
+
+            // Fetch voices from ElevenLabs API
+            async function loadVoices() {
+                try {
+                    // Try to use the getVoicesFromProxy function from elevenlabs.js
+                    let voices = [];
+                    
+                    // Check if getVoicesFromProxy is available (from elevenlabs.js)
+                    if (typeof getVoicesFromProxy === 'function') {
+                        voices = await getVoicesFromProxy('/api/get-voices');
+                    } else {
+                        // Fallback: direct API call (requires API key in URL or as a parameter)
+                        // This is for testing only - in production, use the proxy method
+                        const response = await fetch('/_functions/elevlabs/getVoices', {
+                            method: 'GET',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Failed to fetch voices');
+                        }
+
+                        voices = await response.json();
+                    }
+                    
+                    if (voices && voices.length > 0) {
+                        // Clear existing voices
+                        list.innerHTML = '';
+                        
+                        // Add each voice to the list
+                        voices.forEach(voice => {
+                            const voiceItem = document.createElement('div');
+                            voiceItem.className = 'voice-item';
+                            voiceItem.dataset.voice = voice.name;
+                            voiceItem.dataset.voiceId = voice.voiceId;
+                            voiceItem.dataset.initial = voice.name.charAt(0);
+                            
+                            voiceItem.innerHTML = `
+                                <span class="voice-avatar">${voice.name.charAt(0).toUpperCase()}</span>
+                                <div>${voice.name}</div>
+                            `;
+                            
+                            list.appendChild(voiceItem);
+                        });
+
+                        // Set first voice as default
+                        if (voices.length > 0) {
+                            const firstVoice = voices[0];
+                            selectedVoice = firstVoice.name;
+                            selectedVoiceId = firstVoice.voiceId;
+                            nameEl.textContent = firstVoice.name;
+                            avatarEl.textContent = firstVoice.name.charAt(0).toUpperCase();
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading voices:', error);
+                    // Keep the hardcoded voices as fallback
+                    showFallbackVoices();
+                }
+            }
+
+            // Fallback function with hardcoded voices
+            function showFallbackVoices() {
+                const fallbackVoices = [
+                    { name: 'Jessica', voiceId: 'default-jessica' },
+                    { name: 'David', voiceId: 'default-david' },
+                    { name: 'Sarah', voiceId: 'default-sarah' },
+                    { name: 'Michael', voiceId: 'default-michael' }
+                ];
+                
+                list.innerHTML = '';
+                fallbackVoices.forEach(voice => {
+                    const voiceItem = document.createElement('div');
+                    voiceItem.className = 'voice-item';
+                    voiceItem.dataset.voice = voice.name;
+                    voiceItem.dataset.voiceId = voice.voiceId;
+                    voiceItem.dataset.initial = voice.name.charAt(0);
+                    
+                    voiceItem.innerHTML = `
+                        <span class="voice-avatar">${voice.name.charAt(0).toUpperCase()}</span>
+                        <div>${voice.name}</div>
+                    `;
+                    
+                    list.appendChild(voiceItem);
+                });
+                
+                if (fallbackVoices.length > 0) {
+                    const firstVoice = fallbackVoices[0];
+                    selectedVoice = firstVoice.name;
+                    selectedVoiceId = firstVoice.voiceId;
+                    nameEl.textContent = firstVoice.name;
+                    avatarEl.textContent = firstVoice.name.charAt(0).toUpperCase();
+                }
+            }
+
+            // Load voices when the page loads
+            loadVoices();
+        })();
+
+        // Save Changes function
+        function saveChanges() {
+            alert('Settings saved successfully!');
+            // Add your save logic here
+        }
+
+        // Phone Number Modal functions
+        function openPhoneModal() {
+            const modal = document.getElementById('phoneModal');
+            modal.classList.add('show');
+            
+            // Reset form when opening modal
+            const cityInput = document.getElementById('cityInput');
+            const updateBtn = document.getElementById('updateAgentBtn');
+            cityInput.value = '';
+            updateBtn.disabled = true;
+            updateBtn.classList.remove('enabled');
+        }
+
+        function closePhoneModal() {
+            const modal = document.getElementById('phoneModal');
+            modal.classList.remove('show');
+        }
+
+        function updatePhoneNumber(event) {
+            event.preventDefault();
+            const city = document.getElementById('cityInput').value;
+            const state = document.getElementById('stateInput').value;
+            
+            // Here you would implement the logic to generate a phone number
+            // For now, we'll just show an alert
+            alert(`Phone number will be generated for ${city}${state ? ', ' + state : ''}`);
+            closePhoneModal();
+        }
+
+        // Enable/disable Update Agent button based on City input
+        const cityInput = document.getElementById('cityInput');
+        const updateBtn = document.getElementById('updateAgentBtn');
+        
+        cityInput.addEventListener('input', function() {
+            if (this.value.trim().length > 0) {
+                updateBtn.disabled = false;
+                updateBtn.classList.add('enabled');
+            } else {
+                updateBtn.disabled = true;
+                updateBtn.classList.remove('enabled');
+            }
+        });
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('phoneModal');
+            if (event.target === modal) {
+                closePhoneModal();
+            }
+        });
+    </script>
+    
+    <!-- Load ElevenLabs API Functions -->
+    <script src="assets/js/elevenlabs.js"></script>
+    
+    <!-- Load Shared Header -->
+    <script>
+        // Load shared header
+        fetch('shared-header.html')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('shared-header-container').innerHTML = html;
+            })
+            .catch(error => {
+                console.error('Error loading shared header:', error);
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!-- Shared Header Component -->
+<header id="SITE_HEADER" class="SITE_HEADER" data-site-header="true">
+    <div class="header-container">
+        <div class="header-content">
+            <!-- Logo/Brand -->
+            <div class="brand-section">
+                <a href="index.html" class="brand-link">
+                    <img src="https://static.wixstatic.com/media/f31d62_f47598bc677144b185aee434a88a86b3~mv2.png/v1/fill/w_89,h_19,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/ChatGPT%20Image%20Sep%208%2C%202025%2C%2006_27_57%20PM.png" alt="TradeWorks AI" class="brand-logo">
+                </a>
+            </div>
+            
+            <!-- Account Dropdown -->
+            <div id="account-dropdown" class="account-dropdown-container">
+                <button id="account-button" class="account-button" onclick="toggleAccountDropdown()">
+                    <div class="account-avatar">
+                        <svg data-bbox="0 0 50 50" data-type="shape" xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 50 50">
+                            <g><path d="M25 48.077c-5.924 0-11.31-2.252-15.396-5.921 2.254-5.362 7.492-8.267 15.373-8.267 7.889 0 13.139 3.044 15.408 8.418-4.084 3.659-9.471 5.77-15.385 5.77m.278-35.3c4.927 0 8.611 3.812 8.611 8.878 0 5.21-3.875 9.456-8.611 9.456s-8.611-4.246-8.611-9.456c0-5.066 3.684-8.878 8.611-8.878M25 0C11.193 0 0 11.193 0 25c0 .915.056 1.816.152 2.705.032.295.091.581.133.873.085.589.173 1.176.298 1.751.073.338.169.665.256.997.135.515.273 1.027.439 1.529.114.342.243.675.37 1.01.18.476.369.945.577 1.406.149.331.308.657.472.98.225.446.463.883.714 1.313.182.312.365.619.56.922.272.423.56.832.856 1.237.207.284.41.568.629.841.325.408.671.796 1.02 1.182.22.244.432.494.662.728.405.415.833.801 1.265 1.186.173.154.329.325.507.475l.004-.011A24.886 24.886 0 0 0 25 50a24.881 24.881 0 0 0 16.069-5.861.126.126 0 0 1 .003.01c.172-.144.324-.309.49-.458.442-.392.88-.787 1.293-1.209.228-.232.437-.479.655-.72.352-.389.701-.78 1.028-1.191.218-.272.421-.556.627-.838.297-.405.587-.816.859-1.24a26.104 26.104 0 0 0 1.748-3.216c.208-.461.398-.93.579-1.406.127-.336.256-.669.369-1.012.167-.502.305-1.014.44-1.53.087-.332.183-.659.256-.996.126-.576.214-1.164.299-1.754.042-.292.101-.577.133-.872.095-.89.152-1.791.152-2.707C50 11.193 38.807 0 25 0"/></g>
+                        </svg>
+                    </div>
+                    <span class="account-text">Account</span>
+                    <svg class="dropdown-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <div id="account-menu" class="account-menu">
+                    <a href="#" class="account-menu-item">Account Settings</a>
+                    <a href="#" class="account-menu-item">My Subscriptions</a>
+                    <a href="agent-settings.html" class="account-menu-item" id="agent-settings-link">Agent Settings</a>
+                    <a href="call_history.html" class="account-menu-item" id="call-history-link">Conversation History</a>
+                    <a href="#" class="account-menu-item" onclick="logout()">Log Out</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<style>
+/* Shared Header Styles */
+.header-container {
+    background-color: #0a0a0a;
+    border-bottom: 1px solid #333;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+}
+
+.brand-section {
+    flex: 1;
+}
+
+.brand-link {
+    display: inline-block;
+    text-decoration: none;
+}
+
+.brand-logo {
+    height: 30px;
+    width: auto;
+}
+
+/* Account Dropdown Styles */
+.account-dropdown-container {
+    position: relative;
+    display: inline-block;
+}
+
+.account-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.account-button:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.account-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #60a5fa, #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.account-avatar svg {
+    width: 16px;
+    height: 16px;
+    fill: white;
+}
+
+.account-text {
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.dropdown-chevron {
+    color: white;
+    transition: transform 0.2s;
+}
+
+.account-button[aria-expanded="true"] .dropdown-chevron {
+    transform: rotate(180deg);
+}
+
+.account-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 8px;
+    background: #1A1A1A;
+    border: 1px solid #333;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    min-width: 200px;
+    z-index: 1000;
+    display: none;
+    overflow: hidden;
+}
+
+.account-menu.show {
+    display: block;
+}
+
+.account-menu-item {
+    display: block;
+    padding: 12px 16px;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background-color 0.2s;
+    border-bottom: 1px solid #333;
+}
+
+.account-menu-item:last-child {
+    border-bottom: none;
+}
+
+.account-menu-item:hover {
+    background-color: #2A2A2A;
+}
+
+.account-menu-item.active {
+    background-color: #007BFF;
+    color: white;
+}
+
+.account-menu-item.active:hover {
+    background-color: #0056b3;
+}
+
+/* Hide Watch Demo button on non-home pages */
+body:not(.home-page) #comp-mfboi9cp {
+    display: none !important;
+}
+</style>
+
+<script>
+// Account Dropdown Functionality
+function toggleAccountDropdown() {
+    const button = document.getElementById('account-button');
+    const menu = document.getElementById('account-menu');
+    const isOpen = menu.classList.contains('show');
+    
+    if (isOpen) {
+        menu.classList.remove('show');
+        button.setAttribute('aria-expanded', 'false');
+    } else {
+        menu.classList.add('show');
+        button.setAttribute('aria-expanded', 'true');
+    }
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+    const dropdown = document.getElementById('account-dropdown');
+    const menu = document.getElementById('account-menu');
+    
+    if (!dropdown.contains(event.target) && menu.classList.contains('show')) {
+        menu.classList.remove('show');
+        document.getElementById('account-button').setAttribute('aria-expanded', 'false');
+    }
+});
+
+// Logout function
+function logout() {
+    // Clear any stored authentication data
+    localStorage.removeItem('isAuthenticated');
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('loginTimestamp');
+    
+    // Redirect to login page
+    window.location.href = 'login-page.html';
+}
+
+// Set active menu item based on current page
+document.addEventListener('DOMContentLoaded', function() {
+    const currentPage = window.location.pathname.split('/').pop();
+    const agentSettingsLink = document.getElementById('agent-settings-link');
+    const callHistoryLink = document.getElementById('call-history-link');
+    
+    // Add home-page class to body if on home page
+    if (currentPage === 'index.html' || currentPage === '' || window.location.pathname === '/') {
+        document.body.classList.add('home-page');
+    }
+    
+    // Remove active class from all items
+    document.querySelectorAll('.account-menu-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    // Add active class to current page
+    if (currentPage === 'agent-settings.html') {
+        agentSettingsLink.classList.add('active');
+    } else if (currentPage === 'call_history.html') {
+        callHistoryLink.classList.add('active');
+    }
+});
+</script>

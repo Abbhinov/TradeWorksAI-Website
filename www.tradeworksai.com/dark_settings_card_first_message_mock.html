@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Settings – Dark Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1115;
+      --card:#191c22;
+      --muted:#9aa3b2;
+      --text:#e6e8eb;
+      --border:#2a2f39;
+      --field:#0f131a;
+      --field-border:#31394a;
+      --accent:#3b82f6;
+      --accent-2:#8b5cf6;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background:var(--bg); color:var(--text); display:grid; place-items:start; padding:24px;
+    }
+    .frame{ width:min(960px, 96vw); margin-inline:auto; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:20px; padding:22px; box-shadow:0 0 0 1px rgba(255,255,255,0.02) inset, 0 10px 30px rgba(0,0,0,.35); }
+
+    .label{ font-weight:600; letter-spacing:.1px; margin:2px 0 6px; font-size:18px; }
+    .help{ color:var(--muted); font-size:14px; margin:0 0 14px; line-height:1.4; }
+
+    .field{ position:relative; border:1px solid var(--field-border); border-radius:12px; background:var(--field); padding:0; overflow:hidden; }
+    textarea{ width:100%; min-height:64px; resize:vertical; background:transparent; border:0; outline:none; color:var(--text); padding:16px; font:500 16px/1.4 Inter, system-ui, sans-serif; }
+    textarea:focus{ box-shadow:0 0 0 2px var(--accent) inset; }
+
+    input.text-input{ width:100%; height:44px; background:transparent; border:0; outline:none; color:var(--text); padding:12px 16px; font:500 16px/1.2 Inter, system-ui, sans-serif; }
+    input.text-input:focus{ box-shadow:0 0 0 2px var(--accent) inset; }
+
+    .section{ margin-top:22px; padding-top:6px; border-top:1px dashed var(--border); }
+
+    .grid{ display:grid; gap:16px; }
+    @media (min-width: 760px){ .grid-cols-2{ grid-template-columns: 1fr 1fr;} }
+
+    .subtle-label{ color:var(--muted); font-size:13px; margin:0 0 8px; }
+
+    /* Voice section styling with dropdown */
+    .voice-trigger{ display:flex; align-items:center; gap:10px; background:var(--field); border:1px solid var(--field-border); border-radius:12px; padding:8px 12px; min-width:160px; cursor:pointer; color:var(--text); }
+    .voice-trigger:focus{ outline:none; box-shadow:0 0 0 2px var(--accent) inset; }
+    .voice-avatar{ width:22px; height:22px; border-radius:999px; display:inline-grid; place-items:center; font-weight:700; font-size:12px; color:#fff; background:linear-gradient(135deg,#60a5fa,#8b5cf6); }
+    .voice-name{ font-weight:700; }
+    .voice-chevron{ margin-left:auto; opacity:.75; }
+
+    .voice-pop{ position:absolute; top:100%; right:0; margin-top:8px; width:min(560px, 92vw); background:var(--card); border:1px solid var(--border); border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.5); padding:10px; z-index:30; }
+    .voice-search{ width:100%; background:var(--field); border:1px solid var(--field-border); border-radius:10px; padding:10px 12px; color:var(--text); }
+
+    .voice-list{ max-height:300px; overflow:auto; padding-right:6px; }
+    .voice-group{ margin-top:12px; }
+    .voice-group h4{ margin:8px 6px; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+
+    .voice-item{ display:grid; grid-template-columns: 28px 1fr auto auto; gap:10px; align-items:center; padding:10px; border-radius:10px; cursor:pointer; }
+    .voice-item:hover{ background:#11151c; }
+    .lang-badge, .more-badge{ font-size:12px; padding:4px 8px; border-radius:999px; background:#2b323f; color:#cbd5e1; }
+
+    .voice-footer{ padding:8px; display:flex; justify-content:center; }
+    .footer-btn{ width:100%; background:transparent; border:1px solid var(--field-border); color:#cbd5e1; border-radius:10px; padding:10px; cursor:pointer; }
+    .footer-btn:hover{ background:#11151c; }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <section class="card" id="settingsCard">
+      <!-- Agent name -->
+      <h2 class="label">Agent Name</h2>
+      <div class="field">
+        <input class="text-input" type="text" maxlength="50" value="My Agent" aria-label="Agent Name" />
+      </div>
+
+      <!-- Voice section -->
+      <div class="section" id="voiceSection">
+        <h2 class="label">Voice</h2>
+        <p class="help">Select the ElevenLabs voice you want to use for the agent.</p>
+        <div class="voice-wrap" style="position:relative;">
+          <button class="voice-trigger" id="voiceTrigger" type="button" aria-haspopup="dialog" aria-expanded="false">
+            <span class="voice-avatar" id="voiceAvatar">E</span>
+            <span class="voice-name" id="voiceName">Eric</span>
+            <svg class="voice-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+
+          <div class="voice-pop" id="voiceMenu" hidden>
+            <input id="voiceSearch" class="voice-search" type="text" placeholder="Search for a voice..." />
+            <div class="voice-list" id="voiceList">
+              <div class="voice-group" data-group="Recent">
+                <h4>Recent</h4>
+                <div class="voice-item" data-voice="Arthur" data-initial="A">
+                  <span class="voice-avatar">A</span>
+                  <div>Arthur – Energetic American</div>
+                  <span class="lang-badge">English (American)</span>
+                  <span class="more-badge">+2 more…</span>
+                </div>
+                <div class="voice-item" data-voice="Mark" data-initial="M">
+                  <span class="voice-avatar">M</span>
+                  <div>Mark – Natural Conversational</div>
+                  <span class="lang-badge">English (American)</span>
+                  <span class="more-badge">+2 more…</span>
+                </div>
+              </div>
+
+              <div class="voice-group" data-group="Professional">
+                <h4>Professional</h4>
+                <div class="voice-item" data-voice="Brad" data-initial="B">
+                  <span class="voice-avatar">B</span>
+                  <div>Hey Its Brad – Happy Tone</div>
+                  <span class="lang-badge">English (American)</span>
+                  <span class="more-badge">+2 more…</span>
+                </div>
+                <div class="voice-item" data-voice="Clara" data-initial="C">
+                  <span class="voice-avatar">C</span>
+                  <div>Clara – Call To Action</div>
+                  <span class="lang-badge">English (American)</span>
+                  <span class="more-badge">+2 more…</span>
+                </div>
+                <div class="voice-item" data-voice="Emma" data-initial="E">
+                  <span class="voice-avatar">E</span>
+                  <div>Emma – Young American</div>
+                  <span class="lang-badge">English (American)</span>
+                  <span class="more-badge">+2 more…</span>
+                </div>
+              </div>
+            </div>
+            <div class="voice-footer"><button class="footer-btn" type="button" id="findMoreBtn">Find more voices</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- First message -->
+      <h2 class="label">First message</h2>
+      <p class="help">The first message the agent will say. If empty, the agent will wait for the user to start the conversation.</p>
+      <div class="field">
+        <textarea>Hello! How can I help you today?</textarea>
+      </div>
+
+      <!-- Business Information -->
+      <div class="section" id="businessInfo">
+        <h2 class="label">Business Information</h2>
+        <div class="grid grid-cols-2">
+          <div>
+            <p class="subtle-label">Business Name</p>
+            <div class="field"><input class="text-input" type="text" id="businessName" placeholder="e.g., Acme Innovations" /></div>
+          </div>
+          <div>
+            <p class="subtle-label">Business Website</p>
+            <div class="field"><input class="text-input" type="url" id="businessWebsite" placeholder="https://example.com" /></div>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <p class="subtle-label">Business Address</p>
+          <div class="field"><textarea id="businessAddress" style="min-height:84px" placeholder="123 Main Street, Anytown, USA 12345"></textarea></div>
+        </div>
+      </div>
+
+      <!-- Business Hours -->
+      <div class="section" id="businessHours">
+        <h2 class="label">Business Hours</h2>
+        <div id="dayChips" style="display:flex;flex-wrap:wrap;margin-bottom:14px;"></div>
+        <div id="timeInputs"></div>
+      </div>
+
+      <div class="section" style="text-align:center">
+        <button class="btn" id="submitBtn" type="button">Submit Details</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Voice dropdown logic
+    (function(){
+      const trigger = document.getElementById('voiceTrigger');
+      const menu = document.getElementById('voiceMenu');
+      const search = document.getElementById('voiceSearch');
+      const list = document.getElementById('voiceList');
+      const nameEl = document.getElementById('voiceName');
+      const avatarEl = document.getElementById('voiceAvatar');
+
+      function openMenu(){ menu.hidden = false; trigger.setAttribute('aria-expanded','true'); search.focus(); }
+      function closeMenu(){ menu.hidden = true; trigger.setAttribute('aria-expanded','false'); }
+
+      trigger?.addEventListener('click', ()=> menu.hidden ? openMenu() : closeMenu());
+
+      // choose a voice
+      list?.addEventListener('click', (e)=>{
+        const item = e.target.closest('.voice-item');
+        if(!item) return;
+        const voice = item.dataset.voice; const initial = item.dataset.initial || voice[0];
+        nameEl.textContent = voice; avatarEl.textContent = initial.toUpperCase();
+        closeMenu();
+      });
+
+      // filter voices
+      search?.addEventListener('input', ()=>{
+        const q = search.value.toLowerCase();
+        list.querySelectorAll('.voice-item').forEach(el=>{
+          const text = el.textContent.toLowerCase();
+          el.style.display = text.includes(q) ? 'grid' : 'none';
+        });
+      });
+
+      // close on outside click / escape
+      document.addEventListener('click', (e)=>{ if(!menu.hidden && !menu.contains(e.target) && !trigger.contains(e.target)) closeMenu(); });
+      document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && !menu.hidden) closeMenu(); });
+    })();
+  </script>
+  <style>
+    /* Enhanced voice dropdown (matches screenshot) */
+    .voice-wrap{ display:flex; justify-content:flex-end; }
+    .voice-pop{ position:absolute; top:100%; right:0; margin-top:8px; width:min(560px, 92vw); background:var(--card); border:1px solid var(--border); border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.5); padding:10px; z-index:30; }
+    .voice-search{ width:100%; background:var(--field); border:1px solid var(--field-border); border-radius:10px; padding:10px 12px; color:var(--text); }
+    .voice-list{ max-height:300px; overflow:auto; padding-right:6px; }
+    .voice-group{ margin-top:12px; }
+    .voice-group h4{ margin:8px 6px; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+    .voice-item{ display:grid; grid-template-columns: 28px 1fr auto auto; gap:10px; align-items:center; padding:10px; border-radius:10px; cursor:pointer; }
+    .voice-item:hover{ background:#11151c; }
+    .lang-badge, .more-badge{ font-size:12px; padding:4px 8px; border-radius:999px; background:#2b323f; color:#cbd5e1; }
+    .voice-footer{ padding:8px; display:flex; justify-content:center; }
+    .footer-btn{ width:100%; background:transparent; border:1px solid var(--field-border); color:#cbd5e1; border-radius:10px; padding:10px; cursor:pointer; }
+    .footer-btn:hover{ background:#11151c; }
+  </style>
+  <script>
+    (function upgradeVoiceDropdown(){
+      const section = document.querySelector('#voiceSection');
+      if(!section) return;
+      const triggerOld = document.getElementById('voiceTrigger');
+      const oldMenu = document.getElementById('voiceMenu');
+      if(!triggerOld) return;
+
+      // Replace trigger to remove previously bound listeners
+      const trigger = triggerOld.cloneNode(true);
+      trigger.id = 'voiceTrigger';
+      triggerOld.replaceWith(trigger);
+
+      // Build rich popover
+      const wrap = trigger.parentElement;
+      let pop = document.createElement('div');
+      pop.className = 'voice-pop';
+      pop.id = 'voiceMenuRich';
+      pop.innerHTML = `
+        <input id="voiceSearch" class="voice-search" type="text" placeholder="Search for a voice..." />
+        <div class="voice-list" id="voiceList">
+          <div class="voice-group" data-group="Recent">
+            <h4>Recent</h4>
+            <div class="voice-item" data-voice="Arthur" data-initial="A">
+              <span class="voice-avatar">A</span>
+              <div>Arthur – Energetic American</div>
+              <span class="lang-badge">English (American)</span>
+              <span class="more-badge">+2 more…</span>
+            </div>
+            <div class="voice-item" data-voice="Mark" data-initial="M">
+              <span class="voice-avatar">M</span>
+              <div>Mark – Natural Conversational</div>
+              <span class="lang-badge">English (American)</span>
+              <span class="more-badge">+2 more…</span>
+            </div>
+          </div>
+          <div class="voice-group" data-group="Professional">
+            <h4>Professional</h4>
+            <div class="voice-item" data-voice="Brad" data-initial="B">
+              <span class="voice-avatar">B</span>
+              <div>Hey Its Brad – Happy To …</div>
+              <span class="lang-badge">English (American)</span>
+              <span class="more-badge">+2 more…</span>
+            </div>
+            <div class="voice-item" data-voice="Clara" data-initial="C">
+              <span class="voice-avatar">C</span>
+              <div>Clara – Call To Action</div>
+              <span class="lang-badge">English (American)</span>
+              <span class="more-badge">+2 more…</span>
+            </div>
+            <div class="voice-item" data-voice="Emma" data-initial="E">
+              <span class="voice-avatar">E</span>
+              <div>Emma – Young American</div>
+              <span class="lang-badge">English (American)</span>
+              <span class="more-badge">+2 more…</span>
+            </div>
+          </div>
+        </div>
+        <div class="voice-footer"><button class="footer-btn" type="button" id="findMoreBtn">Find more voices</button></div>`;
+      pop.hidden = true;
+      wrap.appendChild(pop);
+
+      // Hide old simple menu if present
+      if(oldMenu) oldMenu.hidden = true;
+
+      const nameEl = document.getElementById('voiceName');
+      const avatarEl = document.getElementById('voiceAvatar');
+      const search = pop.querySelector('#voiceSearch');
+      const list = pop.querySelector('#voiceList');
+
+      function openMenu(){ pop.hidden = false; trigger.setAttribute('aria-expanded','true'); search.focus(); }
+      function closeMenu(){ pop.hidden = true; trigger.setAttribute('aria-expanded','false'); }
+
+      trigger.addEventListener('click', ()=> pop.hidden ? openMenu() : closeMenu());
+
+      list.addEventListener('click', (e)=>{
+        const item = e.target.closest('.voice-item');
+        if(!item) return;
+        const voice = item.dataset.voice; const initial = item.dataset.initial || voice[0];
+        nameEl.textContent = voice; avatarEl.textContent = initial.toUpperCase();
+        closeMenu();
+      });
+
+      search.addEventListener('input', ()=>{
+        const q = search.value.toLowerCase();
+        list.querySelectorAll('.voice-item').forEach(el=>{
+          const text = el.textContent.toLowerCase();
+          el.style.display = text.includes(q) ? 'grid' : 'none';
+        });
+      });
+
+      document.addEventListener('click', (e)=>{ if(!pop.hidden && !pop.contains(e.target) && !trigger.contains(e.target)) closeMenu(); });
+      document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && !pop.hidden) closeMenu(); });
+
+      // Open by default so you can see the dropdown like the screenshot
+      openMenu();
+    })();
+  </script>
+</body>
+</html>
